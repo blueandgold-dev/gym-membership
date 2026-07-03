@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: gym-membership-postgres
+    environment:
+      POSTGRES_DB: gym_membership
+      POSTGRES_USER: gym_app
+      POSTGRES_PASSWORD: gym_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - gym-membership-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gym_app -d gym_membership"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  gym-membership-data:

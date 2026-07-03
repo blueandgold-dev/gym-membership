@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: gym-membership
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false
