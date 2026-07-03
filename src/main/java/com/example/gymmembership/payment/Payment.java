@@ -1,8 +1,23 @@
 package com.example.gymmembership.payment;
 
+import com.example.gymmembership.membership.Membership;
 import com.example.gymmembership.shared.AuditableEntity;
 import com.example.gymmembership.shared.Money;
-import jakarta.persistence.*;
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.AttributeOverrides;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
 
 import java.time.Instant;
 
@@ -15,8 +30,9 @@ public class Payment extends AuditableEntity {
     @SequenceGenerator(name = "payment_seq", sequenceName = "payment_sequence", allocationSize = 50)
     private Long id;
 
-    @Column(name = "membership_id", nullable = false)
-    private Long membershipId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "membership_id", nullable = false)
+    private Membership membership;
 
     @Embedded
     @AttributeOverrides({
@@ -35,9 +51,18 @@ public class Payment extends AuditableEntity {
     protected Payment() {
     }
 
-    public Payment(Long membershipId, Money amount) {
-        this.membershipId = membershipId;
+    public Payment(Money amount) {
+        if (amount == null) {
+            throw new IllegalArgumentException("Payment amount is required");
+        }
         this.amount = amount;
+    }
+
+    public void assignMembership(Membership membership) {
+        if (membership == null) {
+            throw new IllegalArgumentException("Membership is required");
+        }
+        this.membership = membership;
     }
 
     public void complete() {
@@ -46,6 +71,20 @@ public class Payment extends AuditableEntity {
     }
 
     public Long getId() { return id; }
+    public Membership getMembership() { return membership; }
+    public Money getAmount() { return amount; }
     public PaymentStatus getStatus() { return status; }
     public Instant getPaidAt() { return paidAt; }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) return true;
+        if (!(other instanceof Payment payment)) return false;
+        return id != null && id.equals(payment.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
 }

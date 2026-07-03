@@ -1,9 +1,29 @@
 package com.example.gymmembership.membership;
 
+import com.example.gymmembership.member.Member;
+import com.example.gymmembership.payment.Payment;
+import com.example.gymmembership.plan.MembershipPlan;
 import com.example.gymmembership.shared.AuditableEntity;
-import jakarta.persistence.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 @Entity
 @Table(name = "membership")
@@ -14,11 +34,13 @@ public class Membership extends AuditableEntity {
     @SequenceGenerator(name = "membership_seq", sequenceName = "membership_sequence", allocationSize = 50)
     private Long id;
 
-    @Column(name = "member_id", nullable = false)
-    private Long memberId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "member_id", nullable = false)
+    private Member member;
 
-    @Column(name = "plan_id", nullable = false)
-    private Long planId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "plan_id", nullable = false)
+    private MembershipPlan plan;
 
     @Column(name = "start_date", nullable = false)
     private LocalDate startDate;
@@ -30,19 +52,79 @@ public class Membership extends AuditableEntity {
     @Column(name = "status", nullable = false, length = 20)
     private MembershipStatus status = MembershipStatus.PENDING;
 
+    @OneToMany(
+            mappedBy = "membership",
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE}
+    )
+    @OrderBy("paidAt DESC")
+    private List<Payment> payments = new ArrayList<>();
+
     protected Membership() {
     }
 
-    public Membership(Long memberId, Long planId, LocalDate startDate, LocalDate endDate) {
+    public Membership(MembershipPlan plan, LocalDate startDate, LocalDate endDate) {
+        if (plan == null) {
+            throw new IllegalArgumentException("Membership plan is required");
+        }
         if (startDate == null || endDate == null || endDate.isBefore(startDate)) {
             throw new IllegalArgumentException("Membership dates are invalid");
         }
-        this.memberId = memberId;
-        this.planId = planId;
+        this.plan = plan;
         this.startDate = startDate;
         this.endDate = endDate;
     }
 
+    public void assignMember(Member member) {
+        if (member == null) {
+            throw new IllegalArgumentException("Member is required");
+        }
+        this.member = member;
+    }
+
+    public void addPayment(Payment payment) {
+        if (payment == null) {
+            throw new IllegalArgumentException("Payment is required");
+        }
+        payments.add(payment);
+        payment.assignMembership(this);
+    }
+
+    public boolean overlaps(LocalDate otherStart, LocalDate otherEnd) {
+        return !otherEnd.isBefore(startDate) && !otherStart.isAfter(endDate);
+    }
+
+    public void activate() {
+        status = MembershipStatus.ACTIVE;
+    }
+
+    public void suspend() {
+        if (status != MembershipStatus.ACTIVE) {
+            throw new IllegalStateException("Only an active membership can be suspended");
+        }
+        status = MembershipStatus.SUSPENDED;
+    }
+
+    public void cancel() {
+        status = MembershipStatus.CANCELLED;
+    }
+
     public Long getId() { return id; }
+    public Member getMember() { return member; }
+    public MembershipPlan getPlan() { return plan; }
+    public LocalDate getStartDate() { return startDate; }
+    public LocalDate getEndDate() { return endDate; }
     public MembershipStatus getStatus() { return status; }
+    public List<Payment> getPayments() { return Collections.unmodifiableList(payments); }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) return true;
+        if (!(other instanceof Membership membership)) return false;
+        return id != null && id.equals(membership.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
 }

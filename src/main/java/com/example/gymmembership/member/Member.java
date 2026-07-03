@@ -1,9 +1,27 @@
 package com.example.gymmembership.member;
 
+import com.example.gymmembership.membership.Membership;
 import com.example.gymmembership.shared.AuditableEntity;
-import jakarta.persistence.*;
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.AttributeOverrides;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 @Entity
 @Table(name = "member", uniqueConstraints =
@@ -37,6 +55,20 @@ public class Member extends AuditableEntity {
     })
     private Address homeAddress;
 
+    @OneToMany(
+            mappedBy = "member",
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE}
+    )
+    @OrderBy("startDate DESC")
+    private List<Membership> memberships = new ArrayList<>();
+
+    @OneToOne(
+            mappedBy = "member",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private MemberProfile profile;
+
     protected Member() {
     }
 
@@ -47,10 +79,29 @@ public class Member extends AuditableEntity {
         this.birthDate = birthDate;
     }
 
-    public void changeAddress(Address address) { this.homeAddress = address; }
+    public void changeAddress(Address address) {
+        this.homeAddress = address;
+    }
+
+    public void addMembership(Membership membership) {
+        if (membership == null) {
+            throw new IllegalArgumentException("Membership is required");
+        }
+        memberships.add(membership);
+        membership.assignMember(this);
+    }
+
+    public void setProfile(MemberProfile profile) {
+        this.profile = profile;
+        if (profile != null) {
+            profile.assignMember(this);
+        }
+    }
 
     private static String requireText(String value, String field) {
-        if (value == null || value.isBlank()) throw new IllegalArgumentException(field + " is required");
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(field + " is required");
+        }
         return value.trim();
     }
 
@@ -60,6 +111,8 @@ public class Member extends AuditableEntity {
     public EmailAddress getEmail() { return email; }
     public LocalDate getBirthDate() { return birthDate; }
     public Address getHomeAddress() { return homeAddress; }
+    public List<Membership> getMemberships() { return Collections.unmodifiableList(memberships); }
+    public MemberProfile getProfile() { return profile; }
 
     @Override
     public boolean equals(Object other) {

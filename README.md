@@ -1,29 +1,33 @@
-# Gym Membership — Spring Data JPA Recipes 1.1–1.20
+# Gym Membership — Spring Data JPA Book Project
 
-A Java 21 and Spring Boot project implementing the book examples through Recipe 1.20.
+This repository contains the evolving Gym Membership application used by the Spring Data JPA recipes.
 
-## Included
+## Branches
 
-- PostgreSQL and Docker Compose setup
-- `dev` and `prod` Spring profiles
-- Environment-variable overrides
-- Hibernate SQL and bind-parameter logging in development
-- Sequence-based identifiers
-- Explicit column mappings and constraints
-- `BigDecimal`-based monetary values
-- `LocalDate` and `Instant` mappings
-- String-mapped enums
-- `EmailAddress` attribute converter
-- Safe entity equality
-- Safe, selective Lombok dependency (entities intentionally use explicit methods)
-- `Address` and `Money` embeddables
-- `AuditableEntity` using `@MappedSuperclass`
+- `chapter-1` — persistence foundations through Recipe 1.20
+- `chapter-2` — entity relationships and domain modeling through Recipe 2.16
+
+## Chapter 2 additions
+
+- `Member` to `Membership` bidirectional one-to-many relationship
+- `Membership` to `MembershipPlan` many-to-one relationship
+- `Membership` to `Payment` one-to-many relationship
+- Lazy loading for many-to-one associations
+- Relationship helper methods that synchronize both sides
+- Ordered membership and payment history using `@OrderBy`
+- Safe cascade configuration without cascading deletes into shared or financial data
+- `MemberProfile` shared primary-key one-to-one mapping using `@MapsId`
+- `Membership` as the association entity between member and plan
+- Aggregate-oriented repository boundary
+- Date-range validation and overlap detection
+- DTO examples to avoid direct entity serialization
+- Initial Chapter 2 schema under `docs/database/chapter-2-schema.sql`
 
 ## Requirements
 
 - Java 21
-- Maven 3.6.3+ or an IDE with Maven support
-- Docker Desktop, or PostgreSQL 17 installed locally
+- Maven 3.6.3 or newer
+- Docker Desktop, or PostgreSQL installed locally
 
 Official resources:
 
@@ -32,7 +36,7 @@ Official resources:
 - PostgreSQL ZIP binaries: https://www.enterprisedb.com/download-postgresql-binaries
 - Docker Desktop for Windows: https://docs.docker.com/desktop/setup/install/windows-install/
 
-## Start PostgreSQL with Docker
+## Start PostgreSQL
 
 ```powershell
 docker compose up -d
@@ -46,44 +50,13 @@ The container creates:
 - Password: `gym_password`
 - Port: `5432`
 
-Connect from inside the container:
-
-```powershell
-docker exec -it gym-membership-postgres psql -U gym_app -d gym_membership
-```
-
-Useful `psql` commands:
-
-```text
-\conninfo
-\l
-\dt
-\d member
-\q
-```
-
 ## Run the application
 
-The `dev` profile is the default:
-
 ```powershell
 mvn spring-boot:run
 ```
 
-Or explicitly:
-
-```powershell
-$env:SPRING_PROFILES_ACTIVE = "dev"
-mvn spring-boot:run
-```
-
-On Linux/macOS:
-
-```bash
-SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run
-```
-
-
+The `dev` profile is active by default. It uses Hibernate schema update for the learning environment and inserts one sample member, plan, membership, and payment.
 
 ## Run tests
 
@@ -91,26 +64,11 @@ SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run
 mvn test
 ```
 
-or:
-
-```bash
-mvn test
-```
-
-## Production profile
-
-The production profile requires external values:
+## Switch branches
 
 ```powershell
-$env:SPRING_PROFILES_ACTIVE = "prod"
-$env:DB_URL = "jdbc:postgresql://server:5432/gym_membership"
-$env:DB_USERNAME = "gym_app"
-$env:DB_PASSWORD = "replace-with-a-secret"
-$env:DB_POOL_SIZE = "10"
+git switch chapter-1
+git switch chapter-2
 ```
 
-Production uses `ddl-auto: validate`; manage the real production schema with migrations before deploying.
-
-## Current model
-
-Relationships are intentionally not mapped yet. `Membership` stores `memberId` and `planId`, while `Payment` stores `membershipId`. These scalar references are replaced with JPA relationships in Chapter 2.
+Use `chapter-1` to view the project before relationships were introduced. Use `chapter-2` for the latest model.
