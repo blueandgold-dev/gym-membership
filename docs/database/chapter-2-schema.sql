@@ -8,6 +8,7 @@ CREATE TABLE member (
     first_name VARCHAR(100) NOT NULL,
     last_name VARCHAR(100) NOT NULL,
     email VARCHAR(150) NOT NULL,
+    active BOOLEAN NOT NULL DEFAULT TRUE,
     birth_date DATE,
     home_street VARCHAR(150),
     home_city VARCHAR(100),

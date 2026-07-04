@@ -45,6 +45,9 @@ public class Member extends AuditableEntity {
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
+    @Column(name = "active", nullable = false)
+    private boolean active = true;
+
     @Embedded
     @AttributeOverrides({
             @AttributeOverride(name = "street", column = @Column(name = "home_street", length = 150)),
@@ -75,12 +78,28 @@ public class Member extends AuditableEntity {
     public Member(String firstName, String lastName, EmailAddress email, LocalDate birthDate) {
         this.firstName = requireText(firstName, "First name");
         this.lastName = requireText(lastName, "Last name");
-        this.email = email;
+        changeEmail(email);
         this.birthDate = birthDate;
+    }
+
+    public void changeName(String firstName, String lastName) {
+        this.firstName = requireText(firstName, "First name");
+        this.lastName = requireText(lastName, "Last name");
+    }
+
+    public void changeEmail(EmailAddress email) {
+        if (email == null) {
+            throw new IllegalArgumentException("Email is required");
+        }
+        this.email = email;
     }
 
     public void changeAddress(Address address) {
         this.homeAddress = address;
+    }
+
+    public void deactivate() {
+        this.active = false;
     }
 
     public void addMembership(Membership membership) {
@@ -89,6 +108,12 @@ public class Member extends AuditableEntity {
         }
         memberships.add(membership);
         membership.assignMember(this);
+    }
+
+    public void removeMembership(Membership membership) {
+        if (memberships.remove(membership)) {
+            membership.assignMember(null);
+        }
     }
 
     public void setProfile(MemberProfile profile) {
@@ -110,6 +135,7 @@ public class Member extends AuditableEntity {
     public String getLastName() { return lastName; }
     public EmailAddress getEmail() { return email; }
     public LocalDate getBirthDate() { return birthDate; }
+    public boolean isActive() { return active; }
     public Address getHomeAddress() { return homeAddress; }
     public List<Membership> getMemberships() { return Collections.unmodifiableList(memberships); }
     public MemberProfile getProfile() { return profile; }

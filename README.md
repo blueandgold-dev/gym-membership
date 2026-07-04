@@ -72,3 +72,13 @@ git switch chapter-2
 ```
 
 Use `chapter-1` to view the project before relationships were introduced. Use `chapter-2` for the latest model.
+
+## Chapter 3 branch
+
+Switch to the Chapter 3 branch to review the Spring Data repository examples:
+
+```bash
+git switch chapter-3
+```
+
+This branch adds repository-driven workflows for member registration, updates, safe lookups, existence checks, counts, pagination, sorting, slice-based membership history, membership registration, payment recording, and API error handling.

@@ -75,9 +75,6 @@ public class Membership extends AuditableEntity {
     }
 
     public void assignMember(Member member) {
-        if (member == null) {
-            throw new IllegalArgumentException("Member is required");
-        }
         this.member = member;
     }
 

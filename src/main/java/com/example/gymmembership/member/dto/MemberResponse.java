@@ -1,19 +1,13 @@
 package com.example.gymmembership.member.dto;
 
-import com.example.gymmembership.member.Member;
+import java.time.LocalDate;
 
 public record MemberResponse(
         Long id,
         String firstName,
         String lastName,
-        String email
+        String email,
+        LocalDate birthDate,
+        boolean active
 ) {
-    public static MemberResponse from(Member member) {
-        return new MemberResponse(
-                member.getId(),
-                member.getFirstName(),
-                member.getLastName(),
-                member.getEmail().value()
-        );
-    }
 }
