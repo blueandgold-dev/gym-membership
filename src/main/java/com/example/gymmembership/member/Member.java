@@ -48,6 +48,9 @@ public class Member extends AuditableEntity {
     @Column(name = "active", nullable = false)
     private boolean active = true;
 
+    @Column(name = "notes", length = 2000)
+    private String notes;
+
     @Embedded
     @AttributeOverrides({
             @AttributeOverride(name = "street", column = @Column(name = "home_street", length = 150)),
@@ -122,6 +125,10 @@ public class Member extends AuditableEntity {
         this.active = false;
     }
 
+    public void changeNotes(String notes) {
+        this.notes = blankToNull(notes);
+    }
+
     public void addMembership(Membership membership) {
         if (membership == null) {
             throw new IllegalArgumentException("Membership is required");
@@ -156,6 +163,7 @@ public class Member extends AuditableEntity {
     public EmailAddress getEmail() { return email; }
     public LocalDate getBirthDate() { return birthDate; }
     public boolean isActive() { return active; }
+    public String getNotes() { return notes; }
     public Address getHomeAddress() { return homeAddress; }
     public List<Membership> getMemberships() { return Collections.unmodifiableList(memberships); }
     public MemberProfile getProfile() { return profile; }

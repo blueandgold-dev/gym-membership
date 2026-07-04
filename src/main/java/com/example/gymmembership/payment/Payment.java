@@ -1,6 +1,7 @@
 package com.example.gymmembership.payment;
 
 import com.example.gymmembership.membership.Membership;
+import com.example.gymmembership.payment.metadata.PaymentMetadata;
 import com.example.gymmembership.shared.AuditableEntity;
 import com.example.gymmembership.shared.Money;
 import jakarta.persistence.AttributeOverride;
@@ -19,6 +20,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 
@@ -60,6 +63,10 @@ public class Payment extends AuditableEntity {
     @Column(name = "status", nullable = false, length = 20)
     private PaymentStatus status = PaymentStatus.PENDING;
 
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "metadata", columnDefinition = "jsonb")
+    private PaymentMetadata metadata;
+
     protected Payment() {
     }
 
@@ -82,11 +89,16 @@ public class Payment extends AuditableEntity {
         paidAt = Instant.now();
     }
 
+    public void changeMetadata(PaymentMetadata metadata) {
+        this.metadata = metadata;
+    }
+
     public Long getId() { return id; }
     public Membership getMembership() { return membership; }
     public Money getAmount() { return amount; }
     public PaymentStatus getStatus() { return status; }
     public Instant getPaidAt() { return paidAt; }
+    public PaymentMetadata getMetadata() { return metadata; }
 
     @Override
     public boolean equals(Object other) {

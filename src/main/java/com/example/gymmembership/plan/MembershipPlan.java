@@ -2,8 +2,39 @@ package com.example.gymmembership.plan;
 
 import com.example.gymmembership.shared.AuditableEntity;
 import com.example.gymmembership.shared.Money;
+import com.example.gymmembership.report.PlanRevenueReport;
+import com.example.gymmembership.report.RankedPlanRevenueReport;
+
+import java.math.BigDecimal;
 import jakarta.persistence.*;
 
+@SqlResultSetMappings({
+        @SqlResultSetMapping(
+                name = "PlanRevenueReportMapping",
+                classes = @ConstructorResult(
+                        targetClass = PlanRevenueReport.class,
+                        columns = {
+                                @ColumnResult(name = "plan_id", type = Long.class),
+                                @ColumnResult(name = "plan_name", type = String.class),
+                                @ColumnResult(name = "membership_count", type = Long.class),
+                                @ColumnResult(name = "total_revenue", type = BigDecimal.class)
+                        }
+                )
+        ),
+        @SqlResultSetMapping(
+                name = "RankedPlanRevenueReportMapping",
+                classes = @ConstructorResult(
+                        targetClass = RankedPlanRevenueReport.class,
+                        columns = {
+                                @ColumnResult(name = "plan_id", type = Long.class),
+                                @ColumnResult(name = "plan_name", type = String.class),
+                                @ColumnResult(name = "membership_count", type = Long.class),
+                                @ColumnResult(name = "total_revenue", type = BigDecimal.class),
+                                @ColumnResult(name = "plan_rank", type = Integer.class)
+                        }
+                )
+        )
+})
 @Entity
 @Table(name = "membership_plan")
 public class MembershipPlan extends AuditableEntity {

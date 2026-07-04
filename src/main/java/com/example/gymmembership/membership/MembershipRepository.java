@@ -11,6 +11,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.querydsl.QuerydslPredicateExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -20,7 +22,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-public interface MembershipRepository extends JpaRepository<Membership, Long> {
+public interface MembershipRepository extends JpaRepository<Membership, Long>,
+        JpaSpecificationExecutor<Membership>,
+        QuerydslPredicateExecutor<Membership> {
 
     long countByStatus(MembershipStatus status);
 
@@ -29,6 +33,8 @@ public interface MembershipRepository extends JpaRepository<Membership, Long> {
     long countByPlanId(Long planId);
 
     long countByPlanIdAndStatus(Long planId, MembershipStatus status);
+
+    long countByEndDateBetweenAndStatus(LocalDate from, LocalDate to, MembershipStatus status);
 
     boolean existsByMemberIdAndStatus(Long memberId, MembershipStatus status);
 

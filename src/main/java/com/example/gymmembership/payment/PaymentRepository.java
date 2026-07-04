@@ -164,7 +164,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     @Query(
             value = """
                     select
-                        mb.id as memberId,
+                        member.id as memberId,
                         member.first_name || ' ' || member.last_name as memberName,
                         count(payment.id) as paymentCount,
                         coalesce(sum(payment.amount), 0) as totalPaid
@@ -172,9 +172,9 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
                       join membership
                         on membership.id = payment.membership_id
                       join member
-                        on mb.id = membership.member_id
+                        on member.id = membership.member_id
                      where payment.status = :status
-                     group by mb.id,
+                     group by member.id,
                               member.first_name,
                               member.last_name
                      order by totalPaid desc
@@ -203,4 +203,39 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             nativeQuery = true
     )
     List<PlanRevenueSummaryView> summarizeRevenueByPlanNative();
+
+
+    @Query(
+            value = """
+                    select *
+                      from payment
+                     where metadata ->> 'provider' = :provider
+                    """,
+            nativeQuery = true
+    )
+    List<Payment> findByPaymentProvider(@Param("provider") String provider);
+
+    @Query(
+            value = """
+                    select *
+                      from payment
+                     where metadata -> 'gateway' ->> 'statusCode' = :statusCode
+                    """,
+            nativeQuery = true
+    )
+    List<Payment> findByGatewayStatusCode(@Param("statusCode") String statusCode);
+
+    @Query(
+            value = """
+                    select *
+                      from payment
+                     where status = 'COMPLETED'
+                       and metadata ->> 'provider' = :provider
+                       and metadata -> 'gateway' ->> 'statusCode' = 'APPROVED'
+                     order by paid_at desc,
+                              id desc
+                    """,
+            nativeQuery = true
+    )
+    List<Payment> findApprovedCompletedPaymentsByProvider(@Param("provider") String provider);
 }

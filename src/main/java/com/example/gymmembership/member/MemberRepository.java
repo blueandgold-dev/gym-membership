@@ -7,6 +7,7 @@ import org.springframework.data.domain.Example;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import com.example.gymmembership.report.MemberSearchResultView;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -126,4 +127,38 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
 
     @Override
     <S extends Member> List<S> findAll(Example<S> example, Sort sort);
+
+
+    @Query(
+            value = """
+                    select
+                        id as id,
+                        first_name as firstName,
+                        last_name as lastName,
+                        email as email,
+                        ts_rank(
+                            to_tsvector(
+                                'english',
+                                first_name || ' ' ||
+                                last_name || ' ' ||
+                                coalesce(notes, '')
+                            ),
+                            plainto_tsquery('english', :keyword)
+                        ) as rank
+                      from member
+                     where to_tsvector(
+                               'english',
+                               first_name || ' ' ||
+                               last_name || ' ' ||
+                               coalesce(notes, '')
+                           )
+                           @@ plainto_tsquery('english', :keyword)
+                     order by rank desc,
+                              last_name asc,
+                              first_name asc,
+                              id asc
+                    """,
+            nativeQuery = true
+    )
+    List<MemberSearchResultView> searchMembersWithRank(@Param("keyword") String keyword);
 }
