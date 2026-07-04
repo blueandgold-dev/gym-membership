@@ -75,6 +75,26 @@ public class Member extends AuditableEntity {
     protected Member() {
     }
 
+    public static Member searchProbe(
+            String firstName,
+            String lastName,
+            EmailAddress email,
+            Boolean active) {
+
+        Member member = new Member();
+        member.firstName = blankToNull(firstName);
+        member.lastName = blankToNull(lastName);
+        member.email = email;
+        if (active != null) {
+            member.active = active;
+        }
+        return member;
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
     public Member(String firstName, String lastName, EmailAddress email, LocalDate birthDate) {
         this.firstName = requireText(firstName, "First name");
         this.lastName = requireText(lastName, "Last name");

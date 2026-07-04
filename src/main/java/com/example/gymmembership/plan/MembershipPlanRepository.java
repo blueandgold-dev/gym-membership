@@ -12,4 +12,6 @@ public interface MembershipPlanRepository extends JpaRepository<MembershipPlan, 
     Optional<MembershipPlan> findByNameIgnoreCase(String name);
 
     List<MembershipPlan> findByActiveTrue();
+
+    List<MembershipPlan> findByActiveFalse();
 }

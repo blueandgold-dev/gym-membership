@@ -15,6 +15,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.SequenceGenerator;
@@ -26,6 +28,29 @@ import java.util.Collections;
 import java.util.List;
 
 @Entity
+@NamedQueries({
+        @NamedQuery(
+                name = "Membership.findActiveByMember",
+                query = """
+                        select m
+                          from Membership m
+                         where m.member.id = :memberId
+                           and m.status = :status
+                         order by m.startDate desc,
+                                  m.id desc
+                        """
+        ),
+        @NamedQuery(
+                name = "Membership.findMembershipHistoryNamed",
+                query = """
+                        select m
+                          from Membership m
+                         where m.member.id = :memberId
+                         order by m.startDate desc,
+                                  m.id desc
+                        """
+        )
+})
 @Table(name = "membership")
 public class Membership extends AuditableEntity {
 

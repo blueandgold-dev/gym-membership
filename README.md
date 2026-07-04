@@ -6,6 +6,8 @@ This repository contains the evolving Gym Membership application used by the Spr
 
 - `chapter-1` — persistence foundations through Recipe 1.20
 - `chapter-2` — entity relationships and domain modeling through Recipe 2.16
+- `chapter-3` — repository workflows through Recipe 3.20
+- `chapter-4` — querying, reports, projections, and read models through Recipe 4.30
 
 ## Chapter 2 additions
 
@@ -69,9 +71,11 @@ mvn test
 ```powershell
 git switch chapter-1
 git switch chapter-2
+git switch chapter-3
+git switch chapter-4
 ```
 
-Use `chapter-1` to view the project before relationships were introduced. Use `chapter-2` for the latest model.
+Use `chapter-1` to view the persistence foundation, `chapter-2` for relationships, `chapter-3` for repository workflows, and `chapter-4` for querying examples.
 
 ## Chapter 3 branch
 
@@ -82,3 +86,14 @@ git switch chapter-3
 ```
 
 This branch adds repository-driven workflows for member registration, updates, safe lookups, existence checks, counts, pagination, sorting, slice-based membership history, membership registration, payment recording, and API error handling.
+
+
+## Chapter 4 branch
+
+Switch to the Chapter 4 branch to review query examples:
+
+```bash
+git switch chapter-4
+```
+
+This branch adds derived queries, Query by Example, JPQL, fetch joins, aggregate summaries, bulk updates, safe bulk-delete examples, named queries, native PostgreSQL queries, scalar results, interface projections, DTO/record projections, dynamic projections, manual mapping, and MapStruct mapping.

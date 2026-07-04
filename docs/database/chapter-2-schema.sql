@@ -65,3 +65,12 @@ CREATE TABLE member_profile (
     emergency_contact VARCHAR(150),
     CONSTRAINT fk_member_profile_member FOREIGN KEY (member_id) REFERENCES member(id)
 );
+
+-- Chapter 4 cleanup example table for bulk delete recipes.
+CREATE SEQUENCE login_session_sequence START WITH 1 INCREMENT BY 50;
+
+CREATE TABLE login_session (
+    id BIGINT PRIMARY KEY,
+    email VARCHAR(150) NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL
+);

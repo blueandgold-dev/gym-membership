@@ -16,12 +16,24 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedQuery;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
 import java.time.Instant;
 
 @Entity
+@NamedQuery(
+        name = "Payment.findCompletedByMembership",
+        query = """
+                select p
+                  from Payment p
+                 where p.membership.id = :membershipId
+                   and p.status = :status
+                 order by p.paidAt desc,
+                          p.id desc
+                """
+)
 @Table(name = "payment")
 public class Payment extends AuditableEntity {
 
