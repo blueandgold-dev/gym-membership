@@ -12,6 +12,7 @@ import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.QueryHint;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.querydsl.QuerydslPredicateExecutor;
@@ -385,4 +386,88 @@ public interface MembershipRepository extends JpaRepository<Membership, Long>,
             @Param("status") String status,
             Pageable pageable
     );
+
+    @EntityGraph(attributePaths = {"member", "plan"})
+    List<Membership> findByStatusOrderByStartDateDescIdDesc(MembershipStatus status);
+
+    @EntityGraph(value = "Membership.withMemberAndPlan")
+    Page<Membership> findPageByStatus(MembershipStatus status, Pageable pageable);
+
+    @EntityGraph(value = "Membership.withMemberPlanAndPayments")
+    Optional<Membership> findWithMemberPlanAndPaymentsById(Long id);
+
+    Slice<Membership> findSliceByStatusOrderByStartDateDescIdDesc(
+            MembershipStatus status,
+            Pageable pageable
+    );
+
+    @Query(
+            value = """
+                    select new com.example.gymmembership.performance.MembershipRow(
+                        m.id,
+                        concat(member.firstName, ' ', member.lastName),
+                        plan.name,
+                        m.status,
+                        m.startDate,
+                        m.endDate
+                    )
+                      from Membership m
+                      join m.member member
+                      join m.plan plan
+                     where m.status = :status
+                     order by m.startDate desc,
+                              m.id desc
+                    """,
+            countQuery = """
+                    select count(m)
+                      from Membership m
+                     where m.status = :status
+                    """
+    )
+    Page<com.example.gymmembership.performance.MembershipRow> findRowsByStatusForPerformance(
+            @Param("status") MembershipStatus status,
+            Pageable pageable
+    );
+
+    @Query("""
+            select new com.example.gymmembership.performance.MembershipRow(
+                m.id,
+                concat(member.firstName, ' ', member.lastName),
+                plan.name,
+                m.status,
+                m.startDate,
+                m.endDate
+            )
+              from Membership m
+              join m.member member
+              join m.plan plan
+             where m.status = :status
+               and (
+                    :lastStartDate is null
+                 or m.startDate < :lastStartDate
+                 or (m.startDate = :lastStartDate and m.id < :lastId)
+               )
+             order by m.startDate desc,
+                      m.id desc
+            """)
+    List<com.example.gymmembership.performance.MembershipRow> findNextRowsByStatus(
+            @Param("status") MembershipStatus status,
+            @Param("lastStartDate") LocalDate lastStartDate,
+            @Param("lastId") Long lastId,
+            Pageable pageable
+    );
+
+    @Query("""
+            select m.id
+              from Membership m
+             where m.status = :status
+               and m.endDate < :today
+             order by m.id asc
+            """)
+    Slice<Long> findExpiredActiveIds(
+            @Param("status") MembershipStatus status,
+            @Param("today") LocalDate today,
+            Pageable pageable
+    );
+
 }

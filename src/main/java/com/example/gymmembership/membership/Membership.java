@@ -15,6 +15,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedAttributeNode;
+import jakarta.persistence.NamedEntityGraph;
+import jakarta.persistence.NamedSubgraph;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.OneToMany;
@@ -22,6 +25,7 @@ import jakarta.persistence.OrderBy;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import org.hibernate.annotations.BatchSize;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -29,6 +33,21 @@ import java.util.Collections;
 import java.util.List;
 
 @Entity
+@NamedEntityGraph(
+        name = "Membership.withMemberAndPlan",
+        attributeNodes = {
+                @NamedAttributeNode("member"),
+                @NamedAttributeNode("plan")
+        }
+)
+@NamedEntityGraph(
+        name = "Membership.withMemberPlanAndPayments",
+        attributeNodes = {
+                @NamedAttributeNode("member"),
+                @NamedAttributeNode("plan"),
+                @NamedAttributeNode("payments")
+        }
+)
 @NamedQueries({
         @NamedQuery(
                 name = "Membership.findActiveByMember",
@@ -65,10 +84,12 @@ public class Membership extends AuditableEntity {
     private Long version;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @BatchSize(size = 20)
     @JoinColumn(name = "member_id", nullable = false)
     private Member member;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @BatchSize(size = 20)
     @JoinColumn(name = "plan_id", nullable = false)
     private MembershipPlan plan;
 
@@ -86,6 +107,7 @@ public class Membership extends AuditableEntity {
             mappedBy = "membership",
             cascade = {CascadeType.PERSIST, CascadeType.MERGE}
     )
+    @BatchSize(size = 20)
     @OrderBy("paidAt DESC")
     private List<Payment> payments = new ArrayList<>();
 

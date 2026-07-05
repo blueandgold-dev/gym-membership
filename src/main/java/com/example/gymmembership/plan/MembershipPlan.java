@@ -7,6 +7,8 @@ import com.example.gymmembership.report.RankedPlanRevenueReport;
 
 import java.math.BigDecimal;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Cache;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
 
 @SqlResultSetMappings({
         @SqlResultSetMapping(
@@ -36,6 +38,8 @@ import jakarta.persistence.*;
         )
 })
 @Entity
+@Cacheable
+@Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "membershipPlan")
 @Table(name = "membership_plan")
 public class MembershipPlan extends AuditableEntity {
 
