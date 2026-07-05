@@ -26,6 +26,8 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -33,6 +35,7 @@ import java.util.Collections;
 import java.util.List;
 
 @Entity
+@Audited
 @NamedEntityGraph(
         name = "Membership.withMemberAndPlan",
         attributeNodes = {
@@ -103,6 +106,7 @@ public class Membership extends AuditableEntity {
     @Column(name = "status", nullable = false, length = 20)
     private MembershipStatus status = MembershipStatus.PENDING;
 
+    @NotAudited
     @OneToMany(
             mappedBy = "membership",
             cascade = {CascadeType.PERSIST, CascadeType.MERGE}

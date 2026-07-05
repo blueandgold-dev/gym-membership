@@ -23,6 +23,12 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
 
     Optional<Member> findByEmail(EmailAddress email);
 
+    Optional<Member> findByIdAndDeletedFalse(Long id);
+
+    Optional<Member> findByIdAndDeletedTrue(Long id);
+
+    boolean existsByEmailAndDeletedFalse(EmailAddress email);
+
     List<Member> findByActiveTrue();
 
     List<MemberNameView> findByActiveTrueOrderByLastNameAscFirstNameAscIdAsc();
@@ -56,6 +62,7 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
             select m
               from Member m
              where m.active = true
+               and m.deleted = false
                and (
                     lower(m.firstName) like lower(concat('%', :keyword, '%'))
                  or lower(m.lastName) like lower(concat('%', :keyword, '%'))
@@ -74,6 +81,7 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
             )
               from Member m
              where m.active = true
+               and m.deleted = false
              order by m.lastName asc,
                       m.firstName asc,
                       m.id asc
@@ -85,6 +93,7 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
                     select *
                       from member
                      where active = true
+                       and deleted = false
                        and lower(last_name) like lower('%' || :keyword || '%')
                      order by last_name asc,
                               first_name asc,
@@ -94,6 +103,7 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
                     select count(*)
                       from member
                      where active = true
+                       and deleted = false
                        and lower(last_name) like lower('%' || :keyword || '%')
                     """,
             nativeQuery = true

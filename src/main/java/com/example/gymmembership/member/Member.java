@@ -18,13 +18,16 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.Version;
+import org.hibernate.envers.Audited;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 @Entity
+@Audited
 @Table(name = "member", uniqueConstraints =
         @UniqueConstraint(name = "uk_member_email", columnNames = "email"))
 public class Member extends AuditableEntity {
@@ -48,6 +51,21 @@ public class Member extends AuditableEntity {
 
     @Column(name = "active", nullable = false)
     private boolean active = true;
+
+    @Column(name = "deleted", nullable = false)
+    private boolean deleted = false;
+
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
+    @Column(name = "deleted_by", length = 100)
+    private String deletedBy;
+
+    @Column(name = "restored_at")
+    private Instant restoredAt;
+
+    @Column(name = "restored_by", length = 100)
+    private String restoredBy;
 
     @Column(name = "notes", length = 2000)
     private String notes;
@@ -130,6 +148,28 @@ public class Member extends AuditableEntity {
         this.active = false;
     }
 
+    public void softDelete(String deletedBy) {
+        if (deleted) {
+            return;
+        }
+        this.deleted = true;
+        this.deletedAt = Instant.now();
+        this.deletedBy = deletedBy;
+        this.active = false;
+    }
+
+    public void restore(String restoredBy) {
+        if (!deleted) {
+            return;
+        }
+        this.deleted = false;
+        this.deletedAt = null;
+        this.deletedBy = null;
+        this.restoredAt = Instant.now();
+        this.restoredBy = restoredBy;
+        this.active = true;
+    }
+
     public void changeNotes(String notes) {
         this.notes = blankToNull(notes);
     }
@@ -168,6 +208,11 @@ public class Member extends AuditableEntity {
     public EmailAddress getEmail() { return email; }
     public LocalDate getBirthDate() { return birthDate; }
     public boolean isActive() { return active; }
+    public boolean isDeleted() { return deleted; }
+    public Instant getDeletedAt() { return deletedAt; }
+    public String getDeletedBy() { return deletedBy; }
+    public Instant getRestoredAt() { return restoredAt; }
+    public String getRestoredBy() { return restoredBy; }
     public String getNotes() { return notes; }
     public Address getHomeAddress() { return homeAddress; }
     public List<Membership> getMemberships() { return Collections.unmodifiableList(memberships); }

@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
+import org.hibernate.envers.Audited;
 
 @SqlResultSetMappings({
         @SqlResultSetMapping(
@@ -38,6 +39,7 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
         )
 })
 @Entity
+@Audited
 @Cacheable
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "membershipPlan")
 @Table(name = "membership_plan")
