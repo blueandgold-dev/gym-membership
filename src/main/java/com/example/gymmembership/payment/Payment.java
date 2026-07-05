@@ -59,6 +59,9 @@ public class Payment extends AuditableEntity {
     @Column(name = "paid_at")
     private Instant paidAt;
 
+    @Column(name = "idempotency_key", length = 100, unique = true)
+    private String idempotencyKey;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private PaymentStatus status = PaymentStatus.PENDING;
@@ -75,6 +78,17 @@ public class Payment extends AuditableEntity {
             throw new IllegalArgumentException("Payment amount is required");
         }
         this.amount = amount;
+    }
+
+    public static Payment completed(String idempotencyKey, Money amount, Instant paidAt) {
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            throw new IllegalArgumentException("Idempotency key is required");
+        }
+        Payment payment = new Payment(amount);
+        payment.idempotencyKey = idempotencyKey.trim();
+        payment.status = PaymentStatus.COMPLETED;
+        payment.paidAt = paidAt == null ? Instant.now() : paidAt;
+        return payment;
     }
 
     public void assignMembership(Membership membership) {
@@ -99,6 +113,8 @@ public class Payment extends AuditableEntity {
     public PaymentStatus getStatus() { return status; }
     public Instant getPaidAt() { return paidAt; }
     public PaymentMetadata getMetadata() { return metadata; }
+    public String getIdempotencyKey() { return idempotencyKey; }
+    public boolean isCompleted() { return status == PaymentStatus.COMPLETED; }
 
     @Override
     public boolean equals(Object other) {

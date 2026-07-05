@@ -34,6 +34,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     List<Payment> findByStatusAndPaidAtIsNull(PaymentStatus status);
 
+    Optional<Payment> findByIdempotencyKey(String idempotencyKey);
+
     Optional<Payment> findFirstByMembershipIdOrderByPaidAtDesc(Long membershipId);
 
     Optional<Payment> findTopByMembershipIdOrderByPaidAtDesc(Long membershipId);

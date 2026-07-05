@@ -130,6 +130,13 @@ public class Membership extends AuditableEntity {
         this.endDate = endDate;
     }
 
+    public static Membership enroll(Member member, MembershipPlan plan, LocalDate startDate, LocalDate endDate) {
+        Membership membership = new Membership(plan, startDate, endDate);
+        membership.assignMember(member);
+        membership.status = MembershipStatus.PENDING;
+        return membership;
+    }
+
     public void assignMember(Member member) {
         this.member = member;
     }
@@ -140,6 +147,38 @@ public class Membership extends AuditableEntity {
         }
         payments.add(payment);
         payment.assignMembership(this);
+    }
+
+    public void recordInitialPayment(Payment payment) {
+        if (status == MembershipStatus.CANCELLED) {
+            throw new IllegalStateException("Cannot record payment for a cancelled membership");
+        }
+        addPayment(payment);
+        if (payment.isCompleted()) {
+            if (status == MembershipStatus.PENDING) {
+                changeStatusTo(MembershipStatus.ACTIVE);
+            }
+        }
+    }
+
+    public void renew(LocalDate renewalDate) {
+        if (status == MembershipStatus.CANCELLED) {
+            throw new IllegalStateException("Cancelled memberships cannot be renewed");
+        }
+        LocalDate effectiveDate = renewalDate == null ? LocalDate.now() : renewalDate;
+        LocalDate baseDate = endDate.isBefore(effectiveDate) ? effectiveDate : endDate.plusDays(1);
+        endDate = baseDate.plusMonths(plan.getDurationMonths()).minusDays(1);
+        status = MembershipStatus.ACTIVE;
+    }
+
+    public void reactivate() {
+        if (status != MembershipStatus.SUSPENDED) {
+            throw new IllegalStateException("Only a suspended membership can be reactivated");
+        }
+        if (endDate.isBefore(LocalDate.now())) {
+            throw new IllegalStateException("Expired memberships cannot be reactivated");
+        }
+        changeStatusTo(MembershipStatus.ACTIVE);
     }
 
     public boolean overlaps(LocalDate otherStart, LocalDate otherEnd) {
@@ -182,6 +221,8 @@ public class Membership extends AuditableEntity {
     }
 
     public Long getId() { return id; }
+    public Long getMemberId() { return member == null ? null : member.getId(); }
+    public Long getPlanId() { return plan == null ? null : plan.getId(); }
     public Long getVersion() { return version; }
     public Member getMember() { return member; }
     public MembershipPlan getPlan() { return plan; }

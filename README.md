@@ -132,3 +132,29 @@ This branch adds custom base repository infrastructure, command/query service se
 - `chapter-9` — schema protection and migrations
 - `chapter-10` — testing the persistence layer
 - `chapter-11` — maintainable persistence architecture
+
+
+## Chapter 14 Capstone APIs
+
+Chapter 14 adds Swagger UI and capstone endpoints for the completed gym membership workflow.
+
+Swagger UI:
+
+```text
+/swagger-ui.html
+/swagger-ui/index.html
+```
+
+Capstone endpoints:
+
+```text
+POST /api/capstone/members
+POST /api/capstone/memberships
+POST /api/capstone/payments/initial
+GET  /api/capstone/memberships
+POST /api/capstone/memberships/{membershipId}/renew
+POST /api/capstone/memberships/{membershipId}/suspend
+POST /api/capstone/memberships/{membershipId}/reactivate
+POST /api/capstone/admin/memberships/expire
+GET  /api/capstone/dashboard/management
+```

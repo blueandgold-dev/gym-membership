@@ -43,6 +43,48 @@ public interface MembershipRepository extends JpaRepository<Membership, Long>,
             """)
     Optional<Membership> findByIdForUpdate(@Param("membershipId") Long membershipId);
 
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @QueryHints({
+            @QueryHint(name = "jakarta.persistence.lock.timeout", value = "3000")
+    })
+    @Query("""
+            select m
+              from Membership m
+              join fetch m.plan
+             where m.id = :membershipId
+            """)
+    Optional<Membership> findByIdForRenewal(@Param("membershipId") Long membershipId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+            update Membership m
+               set m.status = :expiredStatus
+             where m.id = :membershipId
+               and m.status = :activeStatus
+               and m.endDate < :today
+            """)
+    int expireIfStillEligible(
+            @Param("membershipId") Long membershipId,
+            @Param("activeStatus") MembershipStatus activeStatus,
+            @Param("expiredStatus") MembershipStatus expiredStatus,
+            @Param("today") LocalDate today
+    );
+
+    @Query("""
+            select m.id
+              from Membership m
+             where m.status = :status
+               and m.endDate < :today
+             order by m.endDate asc,
+                      m.id asc
+            """)
+    Slice<Long> findIdsEligibleForExpiration(
+            @Param("status") MembershipStatus status,
+            @Param("today") LocalDate today,
+            Pageable pageable
+    );
+
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""
             update Membership m
