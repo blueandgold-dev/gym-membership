@@ -1,0 +1,16 @@
+spring:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        generate_statistics: true
+        default_batch_fetch_size: 20
+        jdbc:
+          batch_size: 25
+        cache:
+          use_second_level_cache: false
+          use_query_cache: false
+  flyway:
+    enabled: false
