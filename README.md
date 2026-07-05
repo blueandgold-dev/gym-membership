@@ -97,3 +97,13 @@ git switch chapter-4
 ```
 
 This branch adds derived queries, Query by Example, JPQL, fetch joins, aggregate summaries, bulk updates, safe bulk-delete examples, named queries, native PostgreSQL queries, scalar results, interface projections, DTO/record projections, dynamic projections, manual mapping, and MapStruct mapping.
+
+
+## Branches
+
+- `chapter-1` — persistence foundation
+- `chapter-2` — entity relationships and aggregate boundaries
+- `chapter-3` — repositories and workflows
+- `chapter-4` — querying data
+- `chapter-5` — dynamic search and reporting
+- `chapter-6` — persistence context and transactions

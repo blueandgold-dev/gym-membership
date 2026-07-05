@@ -17,6 +17,7 @@ import jakarta.persistence.OrderBy;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.Version;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -50,6 +51,10 @@ public class Member extends AuditableEntity {
 
     @Column(name = "notes", length = 2000)
     private String notes;
+
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
 
     @Embedded
     @AttributeOverrides({
@@ -167,6 +172,7 @@ public class Member extends AuditableEntity {
     public Address getHomeAddress() { return homeAddress; }
     public List<Membership> getMemberships() { return Collections.unmodifiableList(memberships); }
     public MemberProfile getProfile() { return profile; }
+    public Long getVersion() { return version; }
 
     @Override
     public boolean equals(Object other) {

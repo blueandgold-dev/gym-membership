@@ -119,6 +119,17 @@ public class Membership extends AuditableEntity {
         status = MembershipStatus.ACTIVE;
     }
 
+    public void renewUntil(LocalDate newEndDate) {
+        if (newEndDate == null) {
+            throw new IllegalArgumentException("New end date is required");
+        }
+        if (newEndDate.isBefore(endDate)) {
+            throw new IllegalArgumentException("New end date must not be before the current end date");
+        }
+        endDate = newEndDate;
+        status = MembershipStatus.ACTIVE;
+    }
+
     public void suspend() {
         if (status != MembershipStatus.ACTIVE) {
             throw new IllegalStateException("Only an active membership can be suspended");
