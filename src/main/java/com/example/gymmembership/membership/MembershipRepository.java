@@ -10,11 +10,15 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.QueryHint;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.querydsl.QuerydslPredicateExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.QueryHints;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
@@ -25,6 +29,44 @@ import java.util.Optional;
 public interface MembershipRepository extends JpaRepository<Membership, Long>,
         JpaSpecificationExecutor<Membership>,
         QuerydslPredicateExecutor<Membership> {
+
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @QueryHints({
+            @QueryHint(name = "jakarta.persistence.lock.timeout", value = "3000")
+    })
+    @Query("""
+            select m
+              from Membership m
+             where m.id = :membershipId
+            """)
+    Optional<Membership> findByIdForUpdate(@Param("membershipId") Long membershipId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+            update Membership m
+               set m.status = :newStatus
+             where m.id = :membershipId
+               and m.status = :expectedStatus
+            """)
+    int changeStatusIfCurrent(
+            @Param("membershipId") Long membershipId,
+            @Param("expectedStatus") MembershipStatus expectedStatus,
+            @Param("newStatus") MembershipStatus newStatus
+    );
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+            update Membership m
+               set m.status = :cancelledStatus
+             where m.id = :membershipId
+               and m.status in :allowedStatuses
+            """)
+    int cancelIfAllowed(
+            @Param("membershipId") Long membershipId,
+            @Param("allowedStatuses") Collection<MembershipStatus> allowedStatuses,
+            @Param("cancelledStatus") MembershipStatus cancelledStatus
+    );
 
     long countByStatus(MembershipStatus status);
 

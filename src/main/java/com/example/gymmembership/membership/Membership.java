@@ -21,6 +21,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -58,6 +59,10 @@ public class Membership extends AuditableEntity {
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "membership_seq")
     @SequenceGenerator(name = "membership_seq", sequenceName = "membership_sequence", allocationSize = 50)
     private Long id;
+
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "member_id", nullable = false)
@@ -116,7 +121,14 @@ public class Membership extends AuditableEntity {
     }
 
     public void activate() {
-        status = MembershipStatus.ACTIVE;
+        changeStatusTo(MembershipStatus.ACTIVE);
+    }
+
+    public void changeStatusTo(MembershipStatus nextStatus) {
+        if (!status.canMoveTo(nextStatus)) {
+            throw new IllegalStateException("Invalid membership status transition");
+        }
+        status = nextStatus;
     }
 
     public void renewUntil(LocalDate newEndDate) {
@@ -127,21 +139,24 @@ public class Membership extends AuditableEntity {
             throw new IllegalArgumentException("New end date must not be before the current end date");
         }
         endDate = newEndDate;
-        status = MembershipStatus.ACTIVE;
+        if (status != MembershipStatus.ACTIVE) {
+            changeStatusTo(MembershipStatus.ACTIVE);
+        }
     }
 
     public void suspend() {
         if (status != MembershipStatus.ACTIVE) {
             throw new IllegalStateException("Only an active membership can be suspended");
         }
-        status = MembershipStatus.SUSPENDED;
+        changeStatusTo(MembershipStatus.SUSPENDED);
     }
 
     public void cancel() {
-        status = MembershipStatus.CANCELLED;
+        changeStatusTo(MembershipStatus.CANCELLED);
     }
 
     public Long getId() { return id; }
+    public Long getVersion() { return version; }
     public Member getMember() { return member; }
     public MembershipPlan getPlan() { return plan; }
     public LocalDate getStartDate() { return startDate; }
