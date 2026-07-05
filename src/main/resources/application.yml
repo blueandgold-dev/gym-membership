@@ -24,3 +24,10 @@ spring:
 
   cache:
     type: simple
+
+# Chapter 13 common management defaults.
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
