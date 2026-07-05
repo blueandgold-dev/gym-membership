@@ -107,3 +107,28 @@ This branch adds derived queries, Query by Example, JPQL, fetch joins, aggregate
 - `chapter-4` — querying data
 - `chapter-5` — dynamic search and reporting
 - `chapter-6` — persistence context and transactions
+
+
+## Chapter 11 branch
+
+Switch to the Chapter 11 branch to review maintainable persistence architecture examples:
+
+```bash
+git switch chapter-11
+```
+
+This branch adds custom base repository infrastructure, command/query service separation, transactional service workflows, input/output DTO boundaries, domain events with after-commit listeners, an outbox pattern example, EntityManager-based custom repositories, stored procedure mapping, reporting read models, and the final architecture checklist.
+
+## Branches updated
+
+- `chapter-1` — persistence foundation
+- `chapter-2` — entity relationships and aggregate boundaries
+- `chapter-3` — repositories and workflows
+- `chapter-4` — querying data
+- `chapter-5` — dynamic search and reporting
+- `chapter-6` — persistence context and transactions
+- `chapter-7` — concurrency and data integrity
+- `chapter-8` — performance
+- `chapter-9` — schema protection and migrations
+- `chapter-10` — testing the persistence layer
+- `chapter-11` — maintainable persistence architecture
